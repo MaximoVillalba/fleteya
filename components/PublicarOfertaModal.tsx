@@ -554,7 +554,14 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                       placeholder="Ej: 28.5"
                       required
                       value={rep.toneladas || ''}
-                      onChange={(e) => actualizarReparto(idx, 'toneladas', Number(e.target.value))}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        if (val > 100) {
+                          alert('⚠️ Ingresá el peso en TONELADAS (ej: 28.5), no en kilos. Máximo permitido: 100 TN.');
+                          return;
+                        }
+                        actualizarReparto(idx, 'toneladas', val);
+                      }}
                       className="w-full bg-slate-50 border border-slate-200 rounded-lg p-1.5 font-mono font-bold text-right"
                     />
                   </div>
