@@ -124,6 +124,10 @@ export default function PublicarOfertaModal({ onClose }: Props) {
   const handlePublicar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fleteroNombre || !origenLocalidad) return;
+    if (repartos.some((r) => Number(r.toneladas) > 60) || toneladasTotales > 60) {
+      alert('⚠️ Revisá el peso: cargalo en TONELADAS (ej: 28.5), no en kilos (28500). Máximo permitido: 60 TN.');
+      return;
+    }
 
     setGuardando(true);
     try {
@@ -470,7 +474,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                   3. Clientes y Orden de Entregas / Repartos ({repartos.length})
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  Cargá uno o varios clientes en orden de descarga. Las toneladas se suman solas.
+                  Cargá uno o varios clientes en orden de descarga. Ingresá el peso en TONELADAS (ej: 28.5 TN, no en kilos).
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -545,6 +549,9 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                     <input
                       type="number"
                       step="0.001"
+                      min="0.001"
+                      max="60"
+                      placeholder="Ej: 28.5"
                       required
                       value={rep.toneladas || ''}
                       onChange={(e) => actualizarReparto(idx, 'toneladas', Number(e.target.value))}

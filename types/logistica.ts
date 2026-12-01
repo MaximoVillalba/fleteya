@@ -1,6 +1,6 @@
 export type RolUsuario = 'fletero' | 'transportista';
 
-export type EstadoSemaforo = 'verde' | 'rojo' | 'amarillo' | 'azul';
+export type EstadoSemaforo = 'verde' | 'rojo' | 'amarillo' | 'azul' | 'finalizado';
 
 export type TipoLiquidacion = 'KM' | 'TN' | 'CERRADO';
 
@@ -42,6 +42,7 @@ export interface OfertaViaje {
 
   // Semáforo y estado
   estadoSemaforo: EstadoSemaforo;
+  enviadoV1?: boolean;
   ofrecimientoSimultaneo: boolean;
 
   // Origen y Ubicación

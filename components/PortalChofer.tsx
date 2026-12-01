@@ -48,6 +48,7 @@ interface ViajeChofer {
   etapaRuta?: 'llegada_origen' | 'en_transito' | 'llegada_destino' | null;
   remitoBase64?: string | null;
   chofer?: ChoferData | null;
+  ofertaId?: string | null;
   ubicacionActual?: {
     lat: number;
     lng: number;
@@ -467,6 +468,12 @@ export default function PortalChofer() {
             estado: 'entregado',
             alertaRuta: null,
           });
+
+          if (viajeActivo.ofertaId) {
+            await updateDoc(doc(db, 'ofertas_viajes', viajeActivo.ofertaId), {
+              estadoSemaforo: 'finalizado',
+            });
+          }
         } catch (err) {
           console.error(err);
           if (viajeActivo) {

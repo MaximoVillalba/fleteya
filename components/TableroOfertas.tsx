@@ -52,6 +52,12 @@ export default function TableroOfertas() {
   const [tarifaCotizada, setTarifaCotizada] = useState<number>(0);
   const [procesandoToma, setProcesandoToma] = useState(false);
   const [creandoDemo, setCreandoDemo] = useState(false);
+  const [esLocalhost, setEsLocalhost] = useState(false);
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setEsLocalhost(window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    }
+  }, []);
   const [modalPublicarAbierto, setModalPublicarAbierto] = useState(false);
   const [modalVehiculoAbierto, setModalVehiculoAbierto] = useState(false);
 
@@ -244,7 +250,7 @@ export default function TableroOfertas() {
       const nombreChofer = oferta.transportistaAsignado?.nombreChofer || 'Sin chofer';
       const patenteTractor = (oferta.transportistaAsignado?.patenteTractor || '').toUpperCase().trim();
       const patenteSemi = (oferta.transportistaAsignado?.patenteSemi || '').toUpperCase().trim();
-      const telefonoChofer = oferta.transportistaAsignado?.telefonoChofer || '';
+      const telefonoChofer = oferta.transportistaAsignado?.telefono || '';
 
       // 1. Registrar al chofer en "camioneros" si aún no existe con esa patente
       if (patenteTractor) {
@@ -290,8 +296,11 @@ export default function TableroOfertas() {
         estado: 'en_curso',
         etapaRuta: 'llegada_origen',
         guiaB2B: oferta.guia,
+        ofertaId: oferta.id,
         createdAt: serverTimestamp(),
       });
+
+      await updateDoc(doc(db, 'ofertas_viajes', oferta.id), { enviadoV1: true });
 
       alert(`Guía #${oferta.guia} enviada a "Mis viajes / GPS V1". Tarifa: ${tarifaCalculada.toLocaleString('es-AR')} • Chofer: ${nombreChofer} (${patenteTractor}).`);
     } catch (e) {
@@ -317,12 +326,16 @@ export default function TableroOfertas() {
         ring: 'ring-amber-200',
         label: 'Amarillo: Aceptado fuera de término (A confirmar)',
       },
-      azul: {
+            azul: {
         bg: 'bg-blue-600',
         ring: 'ring-blue-200',
         label: 'Azul: Ya fue asignado',
       },
-    };
+      finalizado: {
+        bg: 'bg-slate-800',
+        ring: 'ring-slate-300',
+        label: 'Finalizado: Remito firmado y entrega completada',
+      },    };
 
     const item = estilos[estado] || estilos.verde;
 
@@ -413,7 +426,7 @@ export default function TableroOfertas() {
               + Publicar Nuevo Flete
             </button>
 
-            {ofertas.length === 0 && (
+            {esLocalhost && ofertas.length === 0 && (
               <button
                 onClick={cargarDatosDePrueba}
                 disabled={creandoDemo}
@@ -612,12 +625,29 @@ export default function TableroOfertas() {
                                 <span className="text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200 px-2.5 py-0.5 rounded inline-block">
                                   Asignado ({oferta.transportistaAsignado?.patenteTractor})
                                 </span>
-                                <button
-                                  onClick={() => enviarASeguimientoV1(oferta)}
-                                  className="px-2 py-0.5 bg-slate-800 hover:bg-slate-900 text-white rounded text-[10px] font-bold transition"
-                                >
-                                  Enviar a GPS / Ruta V1 →
-                                </button>
+                                {oferta.enviadoV1 ? (
+                                  <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded text-[10px] font-bold">
+                                    ✓ En Ruta / GPS V1
+                                  </span>
+                                ) : (
+                                  <button
+                                    onClick={() => enviarASeguimientoV1(oferta)}
+                                    className="px-2 py-0.5 bg-slate-800 hover:bg-slate-900 text-white rounded text-[10px] font-bold transition"
+                                  >
+                                    Enviar a GPS / Ruta V1 →
+                                  </button>
+                                )}
+                              </div>
+                            )}
+
+                            {oferta.estadoSemaforo === 'finalizado' && (
+                              <div className="flex flex-col items-end gap-1">
+                                <span className="text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded inline-block">
+                                  ✓ Viaje Finalizado
+                                </span>
+                                <span className="text-[10px] text-slate-500 font-medium">
+                                  {oferta.transportistaAsignado?.nombreChofer} ({oferta.transportistaAsignado?.patenteTractor})
+                                </span>
                               </div>
                             )}
                           </td>

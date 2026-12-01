@@ -240,13 +240,16 @@ export default function AdminDashboard() {
     setTarifaKmManual(sugerido);
   };
 
-  // Cálculos de Métricas
-  const totalFacturacion = viajes.reduce((acc, v) => acc + (Number(v.tarifa) || 0), 0);
-  const totalComisiones = viajes.reduce((acc, v) => acc + (Number(v.comision) || Math.round((Number(v.tarifa) || 0) * 0.1)), 0);
-  const viajesCompletados = viajes.filter((v) => v.estado === 'entregado').length;
+  // Cálculos de Métricas (separando viajes concluidos/entregados vs. en curso)
+  const viajesEntregadosList = viajes.filter((v) => v.estado === 'entregado');
+  const viajesActivosList = viajes.filter((v) => v.estado !== 'entregado');
+  const totalFacturacion = viajesEntregadosList.reduce((acc, v) => acc + (Number(v.tarifa) || 0), 0);
+  const totalComisiones = viajesEntregadosList.reduce((acc, v) => acc + (Number(v.comision) || Math.round((Number(v.tarifa) || 0) * 0.1)), 0);
+  const facturacionEnCurso = viajesActivosList.reduce((acc, v) => acc + (Number(v.tarifa) || 0), 0);
+  const viajesCompletados = viajesEntregadosList.length;
   const viajesEnCurso = viajes.filter((v) => v.estado === 'en_curso').length;
   const viajesPendientes = viajes.filter((v) => v.estado === 'pendiente').length;
-  const ticketPromedio = viajes.length > 0 ? Math.round(totalFacturacion / viajes.length) : 0;
+  const ticketPromedio = viajesCompletados > 0 ? Math.round(totalFacturacion / viajesCompletados) : 0;
 
   const rutasMap = new Map<string, number>();
   viajes.forEach((v) => {
@@ -1155,7 +1158,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
                 <p className="text-2xl font-black text-emerald-600">${totalComisiones.toLocaleString('es-AR')}</p>
-                <p className="text-[10px] text-emerald-700 font-medium">Ganancia neta FleteYa</p>
+                <p className="text-[10px] text-emerald-700 font-medium">Sobre {viajesCompletados} viaje(s) entregado(s) • En curso: ${facturacionEnCurso.toLocaleString('es-AR')}</p>
               </div>
 
               <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2">
