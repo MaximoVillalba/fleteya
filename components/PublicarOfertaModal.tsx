@@ -124,8 +124,8 @@ export default function PublicarOfertaModal({ onClose }: Props) {
   const handlePublicar = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!fleteroNombre || !origenLocalidad) return;
-    if (repartos.some((r) => Number(r.toneladas) > 60) || toneladasTotales > 60) {
-      alert('⚠️ Revisá el peso: cargalo en TONELADAS (ej: 28.5), no en kilos (28500). Máximo permitido: 60 TN.');
+    if (repartos.some((r) => Number(r.toneladas) > 100) || toneladasTotales > 100) {
+      alert('⚠️ Revisá el peso: cargalo en TONELADAS (ej: 28.5), no en kilos (28500). Máximo permitido: 100 TN.');
       return;
     }
 
@@ -210,7 +210,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-sky-600 rounded-lg transition"
+            className="p-1.5 hover:bg-sky-1000 rounded-lg transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -226,41 +226,41 @@ export default function PublicarOfertaModal({ onClose }: Props) {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="font-bold text-slate-600 block mb-1">N° de Guía</label>
+                <label className="font-bold text-slate-1000 block mb-1">N° de Guía</label>
                 <input
                   type="text"
                   required
                   value={guia}
                   onChange={(e) => setGuia(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-mono font-bold outline-none focus:border-sky-600"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-mono font-bold outline-none focus:border-sky-1000"
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Empresa / Fletero *</label>
+                <label className="font-bold text-slate-1000 block mb-1">Empresa / Fletero *</label>
                 <input
                   type="text"
                   required
                   placeholder="Ej: Sidersa / Agro Cierza"
                   value={fleteroNombre}
                   onChange={(e) => setFleteroNombre(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-semibold outline-none focus:border-sky-600"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-semibold outline-none focus:border-sky-1000"
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Contacto / Teléfono</label>
+                <label className="font-bold text-slate-1000 block mb-1">Contacto / Teléfono</label>
                 <input
                   type="text"
                   placeholder="Ej: +54 9 341 555-1234"
                   value={contactoFlete}
                   onChange={(e) => setContactoFlete(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-semibold outline-none focus:border-sky-600"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-semibold outline-none focus:border-sky-1000"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Fecha Ofrec.</label>
+                <label className="font-bold text-slate-1000 block mb-1">Fecha Ofrec.</label>
                 <input
                   type="text"
                   value={fechaOfrecimiento}
@@ -269,7 +269,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Hora Ofrec.</label>
+                <label className="font-bold text-slate-1000 block mb-1">Hora Ofrec.</label>
                 <input
                   type="text"
                   value={horaOfrecimiento}
@@ -278,7 +278,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Fecha Pedido</label>
+                <label className="font-bold text-slate-1000 block mb-1">Fecha Pedido</label>
                 <input
                   type="text"
                   value={fechaPedido}
@@ -287,7 +287,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Hora Pedido</label>
+                <label className="font-bold text-slate-1000 block mb-1">Hora Pedido</label>
                 <input
                   type="text"
                   value={horaPedido}
@@ -299,7 +299,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
               <div className="flex items-center gap-3">
-                <span className="font-bold text-slate-600">Estado inicial semáforo:</span>
+                <span className="font-bold text-slate-1000">Estado inicial semáforo:</span>
                 <select
                   value={estadoSemaforo}
                   onChange={(e) => setEstadoSemaforo(e.target.value as EstadoSemaforo)}
@@ -330,11 +330,11 @@ export default function PublicarOfertaModal({ onClose }: Props) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Tipo de Vehículo Requerido *</label>
+                <label className="font-bold text-slate-1000 block mb-1">Tipo de Vehículo Requerido *</label>
                 <select
                   value={tipoVehiculo}
                   onChange={(e) => setTipoVehiculo(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-slate-900 outline-none focus:border-sky-600"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-bold text-slate-900 outline-none focus:border-sky-1000"
                 >
                   {Object.entries(CATALOGO_VEHICULOS).map(([grupo, items]) => (
                     <optgroup key={grupo} label={grupo}>
@@ -349,11 +349,11 @@ export default function PublicarOfertaModal({ onClose }: Props) {
               </div>
 
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Categoría de Transporte</label>
+                <label className="font-bold text-slate-1000 block mb-1">Categoría de Transporte</label>
                 <select
                   value={categoriaTransporte}
                   onChange={(e) => setCategoriaTransporte(e.target.value as any)}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-semibold outline-none focus:border-sky-600"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-semibold outline-none focus:border-sky-1000"
                 >
                   <option value="Interjurisdiccional">TTE cargas interjurisdiccional</option>
                   <option value="No interjurisdiccional">TTE cargas no interjurisdiccional</option>
@@ -364,19 +364,19 @@ export default function PublicarOfertaModal({ onClose }: Props) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Localidad / Planta de Carga *</label>
+                <label className="font-bold text-slate-1000 block mb-1">Localidad / Planta de Carga *</label>
                 <input
                   type="text"
                   required
                   placeholder="Ej: Cierza / San Nicolás"
                   value={origenLocalidad}
                   onChange={(e) => setOrigenLocalidad(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-semibold outline-none focus:border-sky-600"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-semibold outline-none focus:border-sky-1000"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-slate-600 block mb-1 flex items-center gap-1">
+                <label className="font-bold text-slate-1000 block mb-1 flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-red-500" />
                   Link de Google Maps (Ubicación exacta)
                 </label>
@@ -385,14 +385,14 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                   placeholder="https://maps.google.com/?q=..."
                   value={linkGoogleMaps}
                   onChange={(e) => setLinkGoogleMaps(e.target.value)}
-                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-semibold outline-none focus:border-sky-600"
+                  className="w-full bg-white border border-slate-300 rounded-lg p-2 font-semibold outline-none focus:border-sky-1000"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Forma Liquidación</label>
+                <label className="font-bold text-slate-1000 block mb-1">Forma Liquidación</label>
                 <select
                   value={tipoLiquidacion}
                   onChange={(e) => setTipoLiquidacion(e.target.value as TipoLiquidacion)}
@@ -404,7 +404,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                 </select>
               </div>
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Km. Reales (Maps)</label>
+                <label className="font-bold text-slate-1000 block mb-1">Km. Reales (Maps)</label>
                 <input
                   type="number"
                   value={kmReales}
@@ -413,7 +413,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Km. a Liquidar</label>
+                <label className="font-bold text-slate-1000 block mb-1">Km. a Liquidar</label>
                 <input
                   type="number"
                   value={kmLiquidar}
@@ -422,7 +422,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Tarifa Sugerida ($)</label>
+                <label className="font-bold text-slate-1000 block mb-1">Tarifa Sugerida ($)</label>
                 <input
                   type="number"
                   value={tarifaReferencia}
@@ -434,7 +434,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Tipo de Contrato</label>
+                <label className="font-bold text-slate-1000 block mb-1">Tipo de Contrato</label>
                 <input
                   type="text"
                   placeholder="Ej: Contrato Anual / Spot"
@@ -444,7 +444,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Cupo Total</label>
+                <label className="font-bold text-slate-1000 block mb-1">Cupo Total</label>
                 <input
                   type="number"
                   min="1"
@@ -454,7 +454,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-600 block mb-1">Cupo Pendiente</label>
+                <label className="font-bold text-slate-1000 block mb-1">Cupo Pendiente</label>
                 <input
                   type="number"
                   min="0"
@@ -550,7 +550,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
                       type="number"
                       step="0.001"
                       min="0.001"
-                      max="60"
+                      max="100"
                       placeholder="Ej: 28.5"
                       required
                       value={rep.toneladas || ''}
@@ -626,7 +626,7 @@ export default function PublicarOfertaModal({ onClose }: Props) {
 
             <div className="pt-1">
               <span className="font-bold text-slate-700 flex items-center gap-1 mb-2">
-                <HardHat className="w-4 h-4 text-amber-600" />
+                <HardHat className="w-4 h-4 text-amber-1000" />
                 Elementos de Protección Personal (EPP) requeridos para el chofer:
               </span>
               <div className="flex flex-wrap gap-4">
