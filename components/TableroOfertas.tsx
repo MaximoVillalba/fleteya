@@ -42,6 +42,8 @@ export default function TableroOfertas() {
   const [cargando, setCargando] = useState(true);
   const [filaExpandida, setFilaExpandida] = useState<string | null>(null);
   const [zonaFiltro, setZonaFiltro] = useState<string>('TODAS');
+  const [origenFiltro, setOrigenFiltro] = useState<string>('');
+  const [destinoFiltro, setDestinoFiltro] = useState<string>('');
   const [soloDisponibles, setSoloDisponibles] = useState<boolean>(false);
 
   const [ofertaSeleccionada, setOfertaSeleccionada] = useState<OfertaViaje | null>(null);
@@ -348,13 +350,37 @@ export default function TableroOfertas() {
     );
   };
 
+  const norm = (s: string) =>
+    s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  const sugerenciasLugares = Array.from(
+    new Set(
+      ofertas.flatMap((o) => [
+        o.origenLocalidad,
+        ...o.repartos.map((r) => r.localidad),
+      ]).filter(Boolean)
+    )
+  );
+
   const ofertasFiltradas = ofertas.filter((o) => {
-    if (soloDisponibles && (o.estadoSemaforo === 'azul' || o.estadoSemaforo === 'amarillo')) {
+    if (soloDisponibles && (o.estadoSemaforo === 'azul' || o.estadoSemaforo === 'amarillo' || o.estadoSemaforo === 'finalizado')) {
       return false;
     }
+    if (origenFiltro.trim() !== '') {
+      const qOrigen = norm(origenFiltro);
+      const origenTexto = norm(`${o.origenLocalidad} ${o.fleteroNombre || ''}`);
+      if (!origenTexto.includes(qOrigen)) return false;
+    }
+    if (destinoFiltro.trim() !== '') {
+      const qDestino = norm(destinoFiltro);
+      const destinosTexto = norm(
+        o.repartos.map((r) => `${r.localidad} ${r.cliente} ${r.direccion}`).join(' ')
+      );
+      if (!destinosTexto.includes(qDestino)) return false;
+    }
     if (zonaFiltro !== 'TODAS') {
-      const textoViaje = `${o.origenLocalidad} ${o.repartos.map((r) => r.localidad).join(' ')}`.toLowerCase();
-      const palabraClave = zonaFiltro.split(' ')[0].toLowerCase();
+      const textoViaje = norm(`${o.origenLocalidad} ${o.repartos.map((r) => r.localidad).join(' ')}`);
+      const palabraClave = norm(zonaFiltro.split(' ')[0]);
       if (!textoViaje.includes(palabraClave)) return false;
     }
     return true;
@@ -392,7 +418,7 @@ export default function TableroOfertas() {
                 }`}
               >
                 <Truck className="w-3.5 h-3.5" />
-                Soy Transportista
+                Soy Fletero / Flota
               </button>
               <button
                 type="button"
@@ -404,7 +430,7 @@ export default function TableroOfertas() {
                 }`}
               >
                 <Building2 className="w-3.5 h-3.5" />
-                Soy Fletero (Empresa)
+                Soy Empresa / Dador
               </button>
             </div>
 
@@ -441,34 +467,109 @@ export default function TableroOfertas() {
           </div>
         </div>
 
-        {/* Filtros por zona preferida */}
-        <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-          <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-sky-600" />
-            <span className="text-xs font-bold text-slate-700">Zonas preferidas:</span>
-            <select
-              value={zonaFiltro}
-              onChange={(e) => setZonaFiltro(e.target.value)}
-              className="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold outline-none focus:border-sky-500"
-            >
-              <option value="TODAS">Todas las zonas del país</option>
-              {ZONAS_ARGENTINA.map((z) => (
-                <option key={z} value={z}>
-                  {z}
-                </option>
-              ))}
-            </select>
+        {/* Motor de Búsqueda de Cargas por Corredor (Origen -> Destino) */}
+        <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-3 shadow-2xs">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+            <div className="md:col-span-4">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                ¿Dónde estás / Origen?
+              </label>
+              <input
+                type="text"
+                list="lugares-fleteya"
+                value={origenFiltro}
+                onChange={(e) => setOrigenFiltro(e.target.value)}
+                placeholder="Ej: Olavarría, Rosario, Puerto San Martín..."
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold outline-none focus:border-sky-500 focus:bg-white"
+              />
+            </div>
+
+            <div className="md:col-span-1 flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  const temp = origenFiltro;
+                  setOrigenFiltro(destinoFiltro);
+                  setDestinoFiltro(temp);
+                }}
+                title="Invertir Origen y Destino (Buscar flete de retorno)"
+                className="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg text-xs font-extrabold transition"
+              >
+                ⇄ Retorno
+              </button>
+            </div>
+
+            <div className="md:col-span-4">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                ¿Hacia dónde vas / Destino?
+              </label>
+              <input
+                type="text"
+                list="lugares-fleteya"
+                value={destinoFiltro}
+                onChange={(e) => setDestinoFiltro(e.target.value)}
+                placeholder="Ej: Avellaneda, Buenos Aires, Mendoza..."
+                className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-semibold outline-none focus:border-sky-500 focus:bg-white"
+              />
+            </div>
+
+            <div className="md:col-span-3 flex items-center gap-2">
+              <div className="flex-1">
+                <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  Zona / Región
+                </label>
+                <select
+                  value={zonaFiltro}
+                  onChange={(e) => setZonaFiltro(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold outline-none focus:border-sky-500"
+                >
+                  <option value="TODAS">Todo el país</option>
+                  {ZONAS_ARGENTINA.map((z) => (
+                    <option key={z} value={z}>
+                      {z}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {(origenFiltro || destinoFiltro || zonaFiltro !== 'TODAS' || soloDisponibles) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrigenFiltro('');
+                    setDestinoFiltro('');
+                    setZonaFiltro('TODAS');
+                    setSoloDisponibles(false);
+                  }}
+                  className="mt-4 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition shrink-0"
+                >
+                  Limpiar
+                </button>
+              )}
+            </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={soloDisponibles}
-              onChange={(e) => setSoloDisponibles(e.target.checked)}
-              className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
-            />
-            Mostrar solo viajes sin asignar (Verde / Rojo)
-          </label>
+          <datalist id="lugares-fleteya">
+            {sugerenciasLugares.map((lugar) => (
+              <option key={lugar} value={lugar} />
+            ))}
+          </datalist>
+
+          <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-slate-500">
+              Mostrando <strong className="text-slate-800">{ofertasFiltradas.length}</strong> de {ofertas.length} viajes en tablero
+            </span>
+
+            <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={soloDisponibles}
+                onChange={(e) => setSoloDisponibles(e.target.checked)}
+                className="rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+              />
+              Mostrar solo viajes disponibles sin asignar (Verde / Rojo)
+            </label>
+          </div>
         </div>
 
         {/* Grilla Estilo Sidersa */}
