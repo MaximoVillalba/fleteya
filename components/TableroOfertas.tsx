@@ -397,7 +397,7 @@ export default function TableroOfertas() {
                 FleteYa B2B • Tablero Inicial
               </h1>
               <span className="text-[11px] font-bold bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">
-                {rolActivo === 'fletero' ? 'Modo Dador de Carga' : 'Modo Transportista'}
+                {rolActivo === 'fletero' ? 'Modo Dador de Carga' : 'Modo Empresa / Dador / Flota'}
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
